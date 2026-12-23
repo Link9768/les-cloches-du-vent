@@ -1,18 +1,18 @@
 // Ombrage « gouache » : un seul über-shader décliné par matière
 import * as THREE from 'three';
 import { U } from './palette.js';
+import { CHAP } from './chapitres.js';
 
 export const COMMON = /* glsl */`
 uniform float uTime, uFog, uNight, uLamp, uGlow, uGust, uFinal; uniform vec3 uSunDir, uSunCol, uAmb, uGnd, uRim, uFogA, uFogB, uZen, uMid, uHor;
-uniform vec4 uWave[4]; uniform vec4 uBub; uniform vec4 uLamps[6]; uniform vec4 uPlayer; uniform sampler2D uBrush;
+uniform vec4 uWave[4]; uniform vec4 uBub, uCut, uHeart; uniform vec3 uStart, uLow; uniform vec4 uLamps[6]; uniform vec4 uPlayer; uniform sampler2D uBrush;
 float h21(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
 // vie du monde : x = vivant 0..1, y = lueur du front d'onde, z = unités depuis le passage du front
 vec3 lifeAt(vec3 p){
   float n = sin(p.x * .7 + p.y * .4) * .7 + sin(p.z * .9 - p.y * .3) * .7;
-  float a = smoothstep(33., 29., length(p.xz) + n), since = a * 60., g = 0.;
-  float cut[4]; cut[0] = 79.; cut[1] = 127.; cut[2] = 1e4; cut[3] = 1e4;
+  float a = smoothstep(uStart.z + 4., uStart.z, length(p.xz - uStart.xy) + n), since = a * 60., g = 0.;
   for (int i = 0; i < 4; i++) { float d = distance(p, uWave[i].xyz) + n, r = uWave[i].w; if (r <= 0.) continue;
-    float in_ = step(-p.z, cut[i]) * step(d, r); since = max(since, in_ * (r - d)); a = max(a, in_ * smoothstep(0., 3.5, r - d));
+    float in_ = step(-p.z, uCut[i]) * step(d, r); since = max(since, in_ * (r - d)); a = max(a, in_ * smoothstep(0., 3.5, r - d));
     g = max(g, exp(-abs(r - d) * .55) * smoothstep(140., 60., r)); }
   for (int i = 0; i < 4; i++) { float d = distance(p, uWave[i].xyz) + n * 1.2, b = uBub[i]; if (b > 0.) { float w = smoothstep(8.5, 6., d) * b; a = min(a, 1. - w); since = min(since, mix(since, max(0., d - 8.), step(d, 8.))); } }
   return vec3(a, g, since);
@@ -75,7 +75,7 @@ void main(){
 
 export const FOGFN = /* glsl */`
 vec3 fogCol(vec3 V){ float s = pow(max(dot(V, uSunDir), 0.), 5.); vec3 c = mix(uFogA, uFogB, s * .85); return mix(c, uHor, smoothstep(.0, .25, V.y) * .25); }
-vec3 applyFog(vec3 c, vec3 wp, float d){ vec3 V = (wp - cameraPosition) / d; float f = 1. - exp(-max(d - 22., 0.) * uFog); float low = smoothstep(-6., -52., wp.y) ; f = clamp(f + low * .6 * smoothstep(8., 60., d), 0., 1.); return mix(c, fogCol(V), min(f, .88)); }`;
+vec3 applyFog(vec3 c, vec3 wp, float d){ vec3 V = (wp - cameraPosition) / d; float f = 1. - exp(-max(d - 22., 0.) * uFog); float low = smoothstep(uLow.x, uLow.y, wp.y) ; f = clamp(f + low * uLow.z * smoothstep(8., 60., d), 0., 1.); return mix(c, fogCol(V), min(f, .88)); }`;
 
 const FRAG = /* glsl */`
 #if defined(CHAR) || defined(PLANT) || defined(CLOTH) || defined(METAL)
@@ -89,7 +89,7 @@ const FRAG = /* glsl */`
 #include <shadowmap_pars_fragment>
 #include <shadowmask_pars_fragment>
 ${COMMON}${FOGFN}
-uniform sampler2D uLeaves; uniform float uDis, uEmit, uAlpha; uniform vec3 uTint;
+uniform sampler2D uLeaves; uniform float uDis, uEmit, uAlpha; uniform vec3 uTint, uGeo[7], uBlo[3]; uniform vec4 uWet;
 varying vec3 vWP, vN, vCol, vLife; varying vec2 vUv, vAux; varying float vFogD, vWind; varying vec3 vOP;
 vec3 tri(vec3 p, vec3 n, float s){ vec3 w = pow(abs(n), vec3(4.)); w /= w.x + w.y + w.z; return texture2D(uBrush, p.zy * s).rgb * w.x + texture2D(uBrush, p.xz * s).rgb * w.y + texture2D(uBrush, p.xy * s).rgb * w.z; }
 vec3 bump(vec3 N, vec3 p, float s, float k){ vec3 a = abs(N); vec3 U_, W_; vec2 q; if (a.y > a.x && a.y > a.z) { q = p.xz; U_ = vec3(1., 0., 0.); W_ = vec3(0., 0., 1.); } else if (a.x > a.z) { q = p.zy; U_ = vec3(0., 0., 1.); W_ = vec3(0., 1., 0.); } else { q = p.xy; U_ = vec3(1., 0., 0.); W_ = vec3(0., 1., 0.); }
@@ -106,21 +106,21 @@ void main(){
     vec4 tx = texture2D(uLeaves, vUv); alpha = tx.a; float w = fwidth(alpha); alpha = clamp((alpha - .42) / max(w, .0001) + .5, 0., 1.); if (alpha < .5) discard; N = normalize(vN);
     alb *= mix(.52, 1.42, tx.r); alb = mix(alb, alb * vec3(1.16, 1.08, .62), smoothstep(.55, .95, tx.r)); alb *= mix(1.18, 1., smoothstep(0., .5, tx.g)); ao *= mix(.62, 1., tx.b); sss = .85; wrap = .18;
     #ifdef CANOPY
-      float ht = clamp((vWP.y - 46.) / 18., 0., 1.); float tone = clamp(.10 + tx.r * .34 + ht * .34 + N.y * .20 + (texture2D(uBrush, vWP.xz * .045 + vWP.y * .03).r - .5) * .9, 0., 1.); vec3 fl = mix(mix(vec3(.60,.11,.27), vec3(.97,.38,.50), smoothstep(0., .5, tone)), vec3(1.,.83,.82), smoothstep(.42, 1., tone)); alb = mix(alb, fl, uFinal * smoothstep(.0, 1., vLife.x) * step(h21(floor(vWP.xz * .8)), uFinal * 1.02));
+      float ht = clamp((vWP.y - uHeart.y - 3.) / 18., 0., 1.); float tone = clamp(.10 + tx.r * .34 + ht * .34 + N.y * .20 + (texture2D(uBrush, vWP.xz * .045 + vWP.y * .03).r - .5) * .9, 0., 1.); vec3 fl = mix(mix(uBlo[0], uBlo[1], smoothstep(0., .5, tone)), uBlo[2], smoothstep(.42, 1., tone)); alb = mix(alb, fl, uFinal * smoothstep(.0, 1., vLife.x) * step(h21(floor(vWP.xz * .8)), uFinal * 1.02));
     #endif
   #elif defined(GRASS)
     alb *= vec3(.72, .87, 1.05); float t = vAux.y; vec3 g3 = texture2D(uBrush, vWP.xz * .11).rgb; alb *= mix(.44, .84, t) * (.78 + .40 * g3.r); alb = mix(alb, alb * vec3(1.18, 1.06, .80), t * .45); alb += vWind * vec3(.055, .082, .028) * (1. + uNight * -.7); ao = mix(.55, 1., t); sss = .55 * t; wrap = .15; N = normalize(vec3(vN.x, 1., vN.z));
   #elif defined(TERRAIN)
     vec3 b1 = tri(vWP, N, .11), b2 = tri(vWP * vec3(1., .55, 1.), N, .29); float st = b1.r * .65 + b2.r * .35;
     vec3 grass = alb * vec3(.72, .87, 1.05) * (.42 + .44 * st) ; grass = mix(grass, grass * vec3(1.22, 1.12, .7), smoothstep(.5, .8, b2.g) * .5);
-    float strata = sin(vWP.y * 1.5 + b1.b * 5. + vWP.x * .12) * .5 + .5; vec3 rock = mix(vec3(.115, .105, .150), vec3(.40, .345, .305), clamp(st * 1.1 - .12 + strata * .22, 0., 1.)); rock = mix(rock, vec3(.66, .57, .46), smoothstep(.56, .86, b2.r + N.y * .22) * .6); rock = mix(rock, vec3(.12, .23, .07), smoothstep(.35, .7, N.y + (b1.g - .5) * .8) * .75);
-    vec3 dirt = mix(vec3(.40, .235, .115), vec3(.80, .60, .36), st); dirt = mix(dirt, vec3(.92, .77, .52), smoothstep(.62, .8, b2.g) * .5);
+    float strata = sin(vWP.y * 1.5 + b1.b * 5. + vWP.x * .12) * .5 + .5; vec3 rock = mix(uGeo[0], uGeo[1], clamp(st * 1.1 - .12 + strata * .22, 0., 1.)); rock = mix(rock, uGeo[2], smoothstep(.56, .86, b2.r + N.y * .22) * .6); rock = mix(rock, uGeo[3], smoothstep(.35, .7, N.y + (b1.g - .5) * .8) * .75);
+    vec3 dirt = mix(uGeo[4], uGeo[5], st); dirt = mix(dirt, uGeo[6], smoothstep(.62, .8, b2.g) * .5);
     float pm = smoothstep(.34, .60, vUv.x + (b1.r - .5) * .62 + (b2.g - .5) * .3), rm = smoothstep(.36, .62, vAux.y + (b1.r - .5) * .75 + (b2.r - .5) * .35);
-    alb = mix(grass, dirt, pm); alb = mix(alb, alb * vec3(.62, .60, .42), smoothstep(.05, .5, pm) * smoothstep(1., .5, pm) * .6); alb = mix(alb, rock, rm); N = bump(N, vWP * vec3(1., .7, 1.), .16, 2.4 * rm + .5); alb = mix(alb, vec3(.62, .52, .34) * (.6 + .6 * st), smoothstep(5.52, 5.2, vWP.y) * step(distance(vWP.xz, vec2(50., -44.)), 26.) * (1. - rm * .5));
+    alb = mix(grass, dirt, pm); alb = mix(alb, alb * vec3(.62, .60, .42), smoothstep(.05, .5, pm) * smoothstep(1., .5, pm) * .6); alb = mix(alb, rock, rm); N = bump(N, vWP * vec3(1., .7, 1.), .16, 2.4 * rm + .5); alb = mix(alb, vec3(.62, .52, .34) * (.6 + .6 * st), smoothstep(uWet.w + .32, uWet.w, vWP.y) * step(distance(vWP.xz, uWet.xy), uWet.z) * (1. - rm * .5));
   #elif defined(PAINT) || defined(CORE)
     vec3 b1 = tri(vWP, N, .21), b2 = tri(vWP, N, .55); float st = b1.r * .55 + b2.r * .45;
     #ifdef CORE
-      alb = mix(alb, vec3(.50, .12, .24), uFinal * vLife.x * step(distance(vWP.xz, vec2(30., -165.)), 24.) * step(43., vWP.y));
+      alb = mix(alb, uBlo[0] * .9, uFinal * vLife.x * step(distance(vWP.xz, uHeart.xz), uHeart.w) * step(uHeart.y, vWP.y));
     #endif
     alb *= .72 + .56 * st; alb = mix(alb, alb * vec3(1.18, 1.08, .86), smoothstep(.55, .8, b2.g) * .55);
     N = bump(N, vWP, .21, 1.25);
@@ -137,6 +137,18 @@ void main(){
     alb *= .86 + .28 * tri(vWP, N, .5).r; sss = .6; wrap = .12;
   #elif defined(CHAR)
     vec3 b = tri(vOP * 1.0, N, 1.3); alb *= .90 + .20 * b.r; wrap = .12; sss = .12 ;
+  #endif
+  #if defined(SNOW) && !defined(CHAR) && !defined(CORRUPT) && !defined(CLOTH) && !defined(PLANT) && !defined(GRASS) && !defined(METAL) && !defined(BLOOM)
+    { vec3 q1 = tri(vWP, N, .16), q2 = tri(vWP, N, .47);
+    #ifdef TERRAIN
+      float th = .46, on = 1. - rm * .55 - pm * .75; 
+    #elif defined(LEAF)
+      float th = .10, on = .9 * smoothstep(.15, .6, tx.r + .15);
+    #else
+      float th = .52, on = 1.;
+    #endif
+      float sn = smoothstep(th, th + .26, normalize(vN).y + (q1.r - .5) * .7 + (q2.g - .5) * .35) * on; vec3 sc = mix(vec3(.50, .64, .90), vec3(.93, .96, 1.), clamp(q1.r * .7 + q2.r * .55 - .02, 0., 1.)); alb = mix(alb, sc, sn); ao = mix(ao, 1., sn * .25);
+      vec2 gc = floor(vWP.xz * 46.); float sp = step(.986, h21(gc)) * pow(max(sin(h21(gc + 7.) * 40. + dot(V, vec3(31., 17., 23.))), 0.), 14.); emit += vec3(.8, .92, 1.) * sp * sn * smoothstep(14., 3., vFogD) * (uSunCol * .5 + .12); }
   #endif
   // le monde endormi : mauve brumeux, pâle
   float dead = (1. - vLife.x);
@@ -176,7 +188,7 @@ void main(){
 const pool = {};
 export function mat(kind, { defs = {}, side = THREE.FrontSide, uni = {}, share = true, transparent = false } = {}) {
   const key = kind + JSON.stringify(defs) + side + transparent; if (share && pool[key]) return pool[key];
-  const defines = { [kind]: 1, ...defs };
+  const defines = { [kind]: 1, ...defs, ...(CHAP.neige ? { SNOW: 1 } : {}) };
   const m = new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, defines, vertexColors: true, lights: true, side, transparent,
     uniforms: { ...THREE.UniformsUtils.clone(THREE.UniformsLib.lights), ...U, uSway: { value: 1 }, uFlap: { value: 0 }, uDis: { value: 0 }, uEmit: { value: 0 }, uAlpha: { value: 1 }, uTint: { value: new THREE.Color(1, 1, 1) }, ...uni } });
   if (share) pool[key] = m; return m;

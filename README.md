@@ -13,6 +13,10 @@ Tous les chapitres sont ouverts dès le départ, depuis l'écran titre. Chacun a
 
 Tout est fabriqué par script dans Blender, puis affiché avec three.js (WebGL 2).
 
+## Jouer sur son PC Windows
+
+Télécharger le [zip du projet](https://github.com/Link9768/les-cloches-du-vent/archive/refs/heads/main.zip), tout extraire, puis double-cliquer sur `Jouer.bat`. Le jeu s'ouvre dans le navigateur ; laisser la fenêtre noire ouverte pendant qu'on joue.
+
 ## Jouer
 
 En ligne : https://link9768.github.io/les-cloches-du-vent/

@@ -6,7 +6,7 @@ Tout est fabriqué par script dans Blender (îles, maison, moulin, ruines, Grand
 
 ## Jouer
 
-En ligne : https://link9768.github.io/cloches-du-vent/
+En ligne : https://link9768.github.io/les-cloches-du-vent/
 
 En local :
 

@@ -42,7 +42,7 @@ export class Player {
     const wasG = this.gliding; this.gliding = this.canGlide && inp.hold && !this.ground && f.y < 1.0 && this.lock <= 0 || (this.gliding && inp.hold && !this.ground);
     // colonnes de vent
     let up = 0; for (const u of this.W.updrafts || []) if (u.on) { const dx = this.pos.x - u.p.x, dz = this.pos.z - u.p.z; if (dx * dx + dz * dz < u.r * u.r && this.pos.y > u.p.y && this.pos.y < u.top) up = Math.max(up, this.gliding ? 1 : .42); }
-    f.y -= G * (f.y > 0 ? 1 : 1.12) * dt; if (up) { const tgt = this.gliding ? 9.2 : 2.5; f.y = damp(f.y, Math.max(f.y, tgt), this.gliding ? 7 : 5, dt); if (this.gliding) this.jumps = Math.min(this.jumps, 1); this.lastDraft = .6; } else if (this.gliding) f.y = Math.max(f.y, damp(f.y, -1.75, 9, dt)); this.lastDraft -= dt; this.up = up; f.y = Math.max(f.y, -26);
+    const y0 = f.y; f.y -= G * (f.y > 0 ? 1 : 1.12) * dt; if (up) { const tgt = this.gliding ? 9.2 : 2.5; f.y = damp(f.y, Math.max(f.y, tgt), this.gliding ? 7 : 5, dt); if (this.gliding) this.jumps = Math.min(this.jumps, 1); this.lastDraft = .6; } else if (this.gliding && y0 <= 0) f.y = damp(y0, -2.3, 7, dt); this.lastDraft -= dt; this.up = up; f.y = Math.max(f.y, -26);
     if (this.gliding && !wasG) this.ev.push('glide');
     const vy = f.y; this.pos.addScaledVector(f, dt); const g = this.collide();
     for (const b of this.W.bounces || []) { const dx = this.pos.x - b.p.x, dz = this.pos.z - b.p.z, dy = this.pos.y - b.p.y; if (dx * dx + dz * dz < b.r * b.r && dy < .15 && dy > -.7 && vy < 0) { f.y = b.v; this.boost = 1; this.jumps = 1; this.ground = false; b.k = 1; this.pos.y = b.p.y + .16; this.ev.push('bounce'); this.set('jump'); return; } }

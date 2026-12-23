@@ -202,8 +202,8 @@ def tube(pts, radii, seg=8, name='tube', cap=True, flat=1.0, up=None):
             v.append(pts[i] + radii[i] * (math.cos(a) * B + math.sin(a) * N * flat))
     for i in range(n - 1):
         for s in range(seg):
-            a = i * seg + s; b = i * seg + (s + 1) % seg; f.append((a, b, b + seg, a + seg))
-    if cap: f.append(tuple(range(seg))[::-1]); f.append(tuple((n - 1) * seg + s for s in range(seg)))
+            a = i * seg + s; b = i * seg + (s + 1) % seg; f.append((a, a + seg, b + seg, b))
+    if cap: f.append(tuple(range(seg))); f.append(tuple((n - 1) * seg + s for s in range(seg))[::-1])
     return mesh(name, v, f)
 
 def smooth(o, it=1, fac=0.5):

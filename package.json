@@ -4,10 +4,10 @@
   "type": "module",
   "scripts": {
     "jouer": "python3 -m http.server 8000 -d game",
-    "modeles": "node outils/pack.mjs game/assets world kit col mina bud",
+    "modeles": "node outils/pack.mjs game/assets world kit col mina bud world_2 kit_2 col_2 world_3 kit_3 col_3 world_4 kit_4 col_4",
     "lib": "esbuild node_modules/three/build/three.module.js --bundle --minify --format=esm --outfile=game/lib/three.js && node outils/ext.mjs",
     "publier": "outils/publier.sh",
-    "test": "mkdir -p captures && node outils/shot.mjs \"index.html?test=1\" < outils/parcours-1.json && node outils/shot.mjs \"index.html?test=1\" < outils/parcours-2.json"
+    "test": "mkdir -p captures && node outils/shot.mjs \"index.html?test=1\" < outils/parcours-1.json && node outils/shot.mjs \"index.html?test=1\" < outils/parcours-2.json && for n in 2 3 4; do node outils/shot.mjs \"index.html?test=1#chapitre-$n\" < outils/parcours-ch$n.json; done"
   },
   "devDependencies": {
     "@gltf-transform/core": "4.5.1",

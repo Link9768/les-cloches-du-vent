@@ -5,7 +5,7 @@
 set -euo pipefail; cd "$(dirname "$0")/.."
 D=${1:-$(mktemp -d)}; mkdir -p "$D"/{js,lib,assets}
 cp game/index.html "$D"/; cp game/js/*.js "$D"/js/; cp game/lib/{three,addons}.js "$D"/lib/
-cp game/assets/{brush,leaves,clouds,sea}.webp game/assets/{world,kit,col,mina,bud,level}.json "$D"/assets/; touch "$D"/.nojekyll
+cp game/assets/{brush,leaves,clouds,sea,vue-1,vue-2,vue-3,vue-4}.webp game/assets/{world,kit,col,level}{,_2,_3,_4}.json game/assets/{mina,bud}.json "$D"/assets/; touch "$D"/.nojekyll
 [ $# -gt 0 ] && exit 0
 trap 'rm -rf "$D" "$I"' EXIT; I=$(mktemp -u)
 git fetch -q origin; P=$(git rev-parse -q --verify refs/remotes/origin/gh-pages || true)

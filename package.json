@@ -6,6 +6,7 @@
     "jouer": "python3 -m http.server 8000 -d game",
     "modeles": "node outils/pack.mjs game/assets world kit col mina bud",
     "lib": "esbuild node_modules/three/build/three.module.js --bundle --minify --format=esm --outfile=game/lib/three.js && node outils/ext.mjs",
+    "publier": "outils/publier.sh",
     "test": "mkdir -p captures && node outils/shot.mjs \"index.html?test=1\" < outils/parcours-1.json && node outils/shot.mjs \"index.html?test=1\" < outils/parcours-2.json"
   },
   "devDependencies": {

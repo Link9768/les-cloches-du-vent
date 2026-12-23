@@ -4,7 +4,11 @@ Petit jeu de plateforme 3D dans le navigateur, au rendu gouache. Mina réveille 
 
 Tout est fabriqué par script dans Blender (îles, maison, moulin, ruines, Grand Arbre, héroïne et animations, nuages), puis affiché avec three.js (WebGL 2).
 
-## Jouer en local
+## Jouer
+
+En ligne : https://link9768.github.io/cloches-du-vent/
+
+En local :
 
 ```bash
 npm run jouer
@@ -44,6 +48,14 @@ Remplacer `world` par `kit`, `char` ou `tex` selon ce qui a changé, puis compre
 
 ```bash
 npm install && npm run modeles
+```
+
+## Mettre à jour le site
+
+Le site est servi par GitHub Pages depuis la branche `gh-pages`, qui contient seulement le jeu. Après une modification :
+
+```bash
+npm run publier
 ```
 
 ## Tester

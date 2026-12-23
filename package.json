@@ -1,0 +1,21 @@
+{
+  "name": "cloches-du-vent",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "jouer": "python3 -m http.server 8000 -d game",
+    "modeles": "node outils/pack.mjs game/assets world kit col mina bud",
+    "lib": "esbuild node_modules/three/build/three.module.js --bundle --minify --format=esm --outfile=game/lib/three.js && node outils/ext.mjs",
+    "test": "mkdir -p captures && node outils/shot.mjs \"index.html?test=1\" < outils/parcours-1.json && node outils/shot.mjs \"index.html?test=1\" < outils/parcours-2.json"
+  },
+  "devDependencies": {
+    "@gltf-transform/core": "4.5.1",
+    "@gltf-transform/extensions": "4.5.1",
+    "@gltf-transform/functions": "4.5.1",
+    "esbuild": "0.28.2",
+    "meshoptimizer": "1.2.0",
+    "playwright": "1.63.0",
+    "three": "0.188.0",
+    "three-mesh-bvh": "0.10.1"
+  }
+}

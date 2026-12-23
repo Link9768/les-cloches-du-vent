@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Les Cloches du Vent</title>
+<meta name="claude:search" content="Jeu de plateforme 3D jouable dans le navigateur, au rendu peint à la gouache. Une enfant au chapeau de paille saute, plane sous une feuille géante et fait sonner quatre cloches pour réveiller des îles flottantes. Aventure courte et contemplative, dans l'esprit des films d'animation japonais, avec clavier, manette ou tactile.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kaisei+Decol:wght@400;700&family=Zen+Maru+Gothic:wght@500;700&display=swap">
+<style>
+:root{--creme:#fff6e2;--encre:#2b3350;--rouge:#d8402f;--or:#f4c25a;--sr:env(safe-area-inset-right);--sl:env(safe-area-inset-left);--sb:env(safe-area-inset-bottom);--st:env(safe-area-inset-top)}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:#8cc4ee;color:var(--creme);font:500 16px/1.5 "Zen Maru Gothic","Hiragino Maru Gothic ProN",Nunito,system-ui,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none}
+canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block;outline:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+button:focus-visible{outline:3px solid var(--or);outline-offset:4px}
+.ui{position:fixed;inset:0;pointer-events:none;transition:opacity .8s}.ui[hidden]{display:block;opacity:0;visibility:hidden}
+h1,h2,.serif{font-family:"Kaisei Decol","Hiragino Mincho ProN",Georgia,serif;font-weight:700}
+/* chargement */
+#load{background:linear-gradient(#4d9fe2,#bfe3f2 62%,#fff1cf);z-index:9;display:grid;place-content:center;justify-items:center;gap:22px;text-align:center;transition:opacity 1.4s,visibility 1.4s}
+#load p{color:#fff;font-size:18px;text-shadow:0 1px 10px #2a6aa866}#bar{width:min(300px,64vw);height:8px;border-radius:9px;background:#ffffff55;overflow:hidden}#bar i{display:block;height:100%;width:2%;border-radius:9px;background:#fff;transition:width .25s}
+#load svg{width:74px;animation:sw 2.4s ease-in-out infinite;transform-origin:50% 4%}@keyframes sw{50%{transform:rotate(13deg)}0%,100%{transform:rotate(-13deg)}}
+/* titre */
+#title{padding:calc(5vh + var(--st)) calc(6vw + var(--sr)) calc(6vh + var(--sb)) calc(6vw + var(--sl));display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;gap:18px}
+#title::before{content:"";position:absolute;inset:0;background:radial-gradient(90% 95% at 0% 100%,#10284fcc,#17346466 45%,transparent 72%)}
+#title>*{position:relative}
+h1{font-size:clamp(44px,8.6vw,112px);line-height:.98;letter-spacing:-.01em;text-shadow:0 3px 30px #0d254880}
+#title p{max-width:31em;font-size:clamp(16px,1.6vw,19px);text-shadow:0 1px 12px #0d2548aa}
+.go{pointer-events:auto;min-height:56px;padding:12px 34px 13px;background:var(--rouge);color:#fff8ea;font:700 21px/1.2 "Kaisei Decol",Georgia,serif;border-radius:30px 26px 32px 24px/26px 32px 24px 30px;box-shadow:0 8px 26px #0b1c3b66,inset 0 0 0 2px #ffffff30;transition:transform .2s,background .2s}.go:hover{transform:translateY(-2px) rotate(-.6deg);background:#e85240}
+.row{display:flex;flex-wrap:wrap;gap:16px 26px;align-items:center}.keys{display:flex;flex-wrap:wrap;gap:8px 20px;font-size:15px}.keys span{white-space:nowrap}
+kbd{font:700 13px/1 "Zen Maru Gothic",sans-serif;display:inline-block;min-width:26px;text-align:center;padding:6px 8px;margin-right:5px;border-radius:8px;background:#fff6e2;color:var(--encre);box-shadow:0 2px 0 #c9b892}
+/* jeu */
+#hud{padding:calc(18px + var(--st)) calc(20px + var(--sr)) calc(20px + var(--sb)) calc(20px + var(--sl))}
+#cnt{display:flex;gap:18px;align-items:center;font-weight:700;font-size:19px;text-shadow:0 1px 8px #1a2a50aa}#cnt span{display:flex;gap:8px;align-items:center;font-variant-numeric:tabular-nums}#cnt svg{width:30px;height:30px;filter:drop-shadow(0 2px 5px #1a2a5080)}#cnt .pop{animation:pop .5s}@keyframes pop{40%{transform:scale(1.35)}}
+#bells{display:flex;gap:7px}#bells svg{width:25px;height:28px;opacity:.42;transition:opacity .8s,color .8s;color:#e9eefc}#bells svg.on{opacity:1;color:var(--or)}
+#top{position:absolute;top:calc(14px + var(--st));right:calc(16px + var(--sr));display:flex;gap:8px}#top button{pointer-events:auto;width:44px;height:44px;border-radius:50%;background:#1d2f5866;display:grid;place-items:center}#top button:hover{background:#1d2f58aa}#top svg{width:22px;height:22px}
+#say{position:absolute;left:50%;bottom:calc(13vh + var(--sb));transform:translateX(-50%);width:min(620px,88vw);text-align:center;font-size:clamp(17px,2vw,21px);line-height:1.45;text-shadow:0 1px 3px #14234a,0 2px 18px #14234a;opacity:0;transition:opacity .7s}#say.on{opacity:1}
+#act{pointer-events:auto;position:absolute;left:50%;bottom:calc(24vh + var(--sb));transform:translateX(-50%) scale(.9);opacity:0;visibility:hidden;transition:.25s;background:#fff6e2f2;color:var(--encre);padding:10px 22px 11px 14px;border-radius:26px 22px 28px 20px/22px 28px 20px 26px;font-weight:700;box-shadow:0 6px 24px #14234a66;white-space:nowrap}#act.on{opacity:1;visibility:visible;transform:translateX(-50%)}#act kbd{background:var(--rouge);color:#fff;box-shadow:none}
+#card{position:absolute;left:0;right:0;top:19vh;text-align:center;opacity:0;transition:opacity 1.2s}#card.on{opacity:1}#card h2{font-size:clamp(34px,6vw,76px);line-height:1.05;text-shadow:0 2px 26px #14234acc}#card p{font-size:clamp(16px,2vw,21px);margin-top:8px;text-shadow:0 1px 14px #14234acc}
+.cine #cnt,.cine #top,.cine #touch{opacity:0;transition:opacity .5s}
+#touch{display:none}.touch #touch{display:block}.touch .kb{display:none}#joy{position:absolute;width:124px;height:124px;border-radius:50%;background:#ffffff1f;box-shadow:inset 0 0 0 2px #ffffff55;left:calc(26px + var(--sl));bottom:calc(30px + var(--sb))}#joy i{position:absolute;left:37px;top:37px;width:50px;height:50px;border-radius:50%;background:#fff6e2cc}
+#jump{pointer-events:auto;position:absolute;right:calc(28px + var(--sr));bottom:calc(38px + var(--sb));width:98px;height:98px;border-radius:50%;background:#d8402fd9;box-shadow:inset 0 0 0 3px #ffffff40;font-weight:700;font-size:17px}#jump:active{background:#f0604e}
+/* fin et pause */
+.panel{z-index:5;display:grid;place-items:center;background:#14234a66;backdrop-filter:blur(5px)}.panel[hidden]{backdrop-filter:none}.panel>div{pointer-events:auto;max-width:min(560px,90vw);text-align:center;display:grid;justify-items:center;gap:16px}.panel h2{font-size:clamp(34px,6vw,60px);line-height:1.05}.panel .st{display:flex;gap:30px;justify-content:center;font-size:16px}.panel .st b{display:block;font:700 38px/1.1 "Kaisei Decol",Georgia,serif;color:var(--or)}.lnk{pointer-events:auto;min-height:44px;padding:8px 16px;text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:1px}
+#end{background:linear-gradient(90deg,#241a4cb8,#2b1f5580 34%,transparent 62%);backdrop-filter:none;justify-items:start;padding-left:calc(7vw + var(--sl));transition:opacity 1.6s 1.2s}#end>div{text-align:left;justify-items:start;gap:20px;max-width:min(440px,40vw);text-shadow:0 1px 14px #1c1440}#end .st{justify-content:flex-start}
+@media(orientation:portrait){#end{background:linear-gradient(0deg,#241a4ccc,#2b1f5590 36%,transparent 62%);place-items:end center;padding:0 0 calc(9vh + var(--sb))}#end>div{text-align:center;justify-items:center;max-width:88vw}#end .st{justify-content:center}}
+.opt{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}.opt button{min-height:44px;padding:8px 18px;border-radius:22px;background:#ffffff24}.opt button[aria-pressed=true]{background:#fff6e2;color:var(--encre);font-weight:700}
+.touch #say{width:min(620px,calc(100vw - 330px))}
+@media(orientation:portrait){.touch #say{width:88vw;bottom:calc(178px + var(--sb))}.touch #act{bottom:calc(270px + var(--sb))}}
+@media(max-width:560px){#cnt{gap:11px;font-size:16px;min-height:40px}#cnt span{gap:5px}#cnt svg{width:23px;height:23px}#bells{gap:3px}#bells svg{width:18px;height:22px}}
+@media(max-height:480px){h1{font-size:44px}#title{gap:10px}#title p{font-size:15px}#card{top:10vh}}
+@media(prefers-reduced-motion:reduce){#load svg,#cnt .pop{animation:none}}
+</style>
+</head>
+<body>
+<canvas id="c" tabindex="0" aria-label="Les Cloches du Vent, jeu de plateforme 3D"></canvas>
+<div class="ui" id="load"><svg viewBox="0 0 48 60" fill="none"><path d="M24 2v8" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M24 9c-9 0-11 8-12 18-.8 8-3 11-6 14-1 1-.4 3 1.600 3h32.800c2 0 2.600-2 1.600-3-3-3-5.200-6-6-14C35 17 33 9 24 9Z" fill="#fff"/><circle cx="24" cy="48" r="4" fill="#fff"/><path d="M24 52v6" stroke="#fff" stroke-width="2.500" stroke-linecap="round"/></svg><p id="lt">Le vent se lève…</p><div id="bar"><i></i></div></div>
+<div class="ui" id="title" hidden><h1>Les Cloches<br>du Vent</h1><p>Depuis que le vent s'est tu, le Grand Arbre dort. Fais sonner les quatre cloches et réveille les îles du ciel.</p><div class="row"><button class="go" id="go">Commencer</button><div class="keys kb"><span><kbd>ZQSD</kbd>marcher</span><span><kbd>Espace</kbd>sauter, deux fois</span><span><kbd>Souris</kbd>regarder</span></div></div></div>
+<div class="ui" id="hud" hidden>
+<div id="cnt"><div id="bells"></div><span id="cb" title="Bourgeons"><svg viewBox="0 0 32 32"><path d="M16 3c1 2 8 6 9 13H7C8 9 15 5 16 3Z" fill="#ff7f9c"/><ellipse cx="16" cy="20" rx="10" ry="8.500" fill="#fff6e6"/><circle cx="12.500" cy="19.500" r="1.700" fill="#2a1a24"/><circle cx="19.500" cy="19.500" r="1.700" fill="#2a1a24"/><path d="M6 16.500c3-2 5 1 7-.5s4 1.500 6 0 4 2 7 .5" stroke="#6fae4a" stroke-width="2.600" fill="none"/></svg><b>0</b></span><span id="cm" title="Graines de vent"><svg viewBox="0 0 32 32"><g stroke="#ffe9a8" stroke-width="1.800" stroke-linecap="round"><path d="M16 16V4M16 16l10.400-6M16 16l10.400 6M16 16v12M16 16L5.600 22M16 16L5.600 10"/></g><circle cx="16" cy="16" r="4.500" fill="#ffd668"/></svg><b>0</b></span></div>
+<div id="top"><button id="bs" aria-label="Couper ou remettre le son"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4Z" fill="currentColor"/><path class="w" d="M16.500 9a4 4 0 0 1 0 6M19 6.500a8 8 0 0 1 0 11"/></svg></button><button id="bp" aria-label="Pause et réglages"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1.500"/><rect x="14" y="5" width="4" height="14" rx="1.500"/></svg></button></div>
+<div id="card"><h2></h2><p></p></div><div id="say" role="status"></div><button id="act"><kbd class="kb">E</kbd> <span>Faire sonner la cloche</span></button>
+<div id="touch"><div id="joy"><i></i></div><button id="jump">Sauter</button></div></div>
+<div class="ui panel" id="pause" hidden><div><h2>Pause</h2><p>Qualité de l'image</p><div class="opt" id="ql"></div><p>Rendu peinture</p><div class="opt" id="pt"></div><button class="go" id="res">Reprendre</button><button class="lnk" id="rst">Recommencer l'aventure</button></div></div>
+<div class="ui panel" id="end" hidden><div><h2>Le vent est revenu</h2><p>Merci d'avoir réveillé le Grand Arbre.</p><div class="st"><span><b id="e1"></b>Bourgeons</span><span><b id="e2"></b>graines</span><span><b id="e3"></b>de voyage</span></div><button class="go" id="free">Flâner sur les îles</button></div></div>
+<script type="importmap">{"imports":{"three":"./lib/three.js"}}</script>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
